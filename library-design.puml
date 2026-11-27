@@ -1,62 +1,117 @@
-@startuml
+ @startuml
+
 title Library Design - Navigability Diagram
+
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
+
+' =========================
+' MEMBER CLASSES
+' =========================
 
 abstract class Member {
     - memberId : String
     - name : String
     - email : String
-    + getMaxLoans() : int
+
+    + maxLoans() : int
     + canBorrow() : boolean
     + borrow(copy : Copy, startDate : LocalDate) : Loan
     + reserve(book : Book, date : LocalDate) : Reservation
 }
 
 class StudentMember {
-    + StudentMember(memberId, name, email)
-    + getMaxLoans() : int
+    + StudentMember(memberId : String, name : String, email : String)
+    + maxLoans() : int
 }
 
 class TeacherMember {
-    + TeacherMember(memberId, name, email)
-    + getMaxLoans() : int
+    + TeacherMember(memberId : String, name : String, email : String)
+    + maxLoans() : int
 }
+
+' =========================
+' BOOK AND AUTHOR
+' =========================
 
 class Book {
     - isbn : String
     - title : String
     - publicationYear : int
+    - authors : List<Author>
+    - copies : List<Copy>
+    - reservations : List<Reservation>
+
+    + Book(isbn : String, title : String, year : int, author : Author)
     + addAuthor(author : Author) : void
+    + getAuthors() : List<Author>
+    + getCopies() : List<Copy>
+    + getReservations() : List<Reservation>
     + firstReservation() : Reservation
+    + availableCopies() : int
 }
 
 class Author {
     - name : String
+    - books : List<Book>
+
+    + Author(name : String)
     + getName() : String
     + getBooks() : List<Book>
+    ~ addBook(book : Book) : void
 }
+
+' =========================
+' COPY
+' =========================
 
 class Copy {
     - copyId : String
+    - book : Book
     - status : CopyStatus
+    - loans : List<Loan>
+
+    + Copy(copyId : String, book : Book)
+    + getCopyId() : String
+    + getBook() : Book
+    + getStatus() : CopyStatus
+    + getLoans() : List<Loan>
     + isAvailable() : boolean
     + getCurrentLoan() : Loan
+    ~ addLoan(loan : Loan) : void
+    ~ makeAvailable() : void
     + markLost() : void
 }
+
+' =========================
+' LOAN
+' =========================
 
 class Loan {
     - startDate : LocalDate
     - dueDate : LocalDate
     - returnDate : LocalDate
+
     + close(returnDate : LocalDate) : void
     + isLate(today : LocalDate) : boolean
+    + isClosed() : boolean
 }
+
+' =========================
+' RESERVATION
+' =========================
 
 class Reservation {
     - reservationDate : LocalDate
+
     + getReservationDate() : LocalDate
+    + getMember() : Member
+    + getBook() : Book
 }
+
+' =========================
+' ENUMERATION
+' =========================
 
 enum CopyStatus {
     AVAILABLE
@@ -64,17 +119,32 @@ enum CopyStatus {
     LOST
 }
 
-StudentMember --|> Member
-TeacherMember --|> Member
+' =========================
+' GENERALIZATION
+' =========================
 
-Member "1" --> "0..*" Loan : loans
-Loan "0..*" --> "1" Copy : copy
-Copy "0..*" --> "1" Book : book
+Member <|-- StudentMember
+Member <|-- TeacherMember
 
-Member "1" --> "0..*" Reservation : reservations
-Reservation "0..*" --> "1" Book : book
+' =========================
+' BIDIRECTIONAL ASSOCIATIONS
+' =========================
+
+Member "1" <--> "0..*" Loan : loans
+
+Loan "0..*" <--> "1" Copy : copy
+
+Copy "0..*" <--> "1" Book : book
+
+Member "1" <--> "0..*" Reservation : reservations
+
+Reservation "0..*" <--> "1" Book : book
 
 Book "1..*" <--> "1..*" Author : authors
+
+' =========================
+' ENUM ASSOCIATION
+' =========================
 
 Copy --> CopyStatus : status
 
