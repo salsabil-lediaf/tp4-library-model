@@ -1,0 +1,18 @@
+@startuml
+class Copy [[java:library.model.Copy]] {
+	-copyId: String
+	-book: Book
+	-status: CopyStatus
+	-loans: List<Loan>
+	+Copy(copyId: String, book: Book)
+	+getCopyId(): String
+	+getBook(): Book
+	+getStatus(): CopyStatus
+	+getLoans(): List<Loan>
+	+isAvailable(): boolean
+	~addLoan(loan: Loan): void
+	+getCurrentLoan(): Loan
+	~makeAvailable(): void
+	+markLost(): void
+}
+@enduml

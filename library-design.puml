@@ -1,0 +1,81 @@
+@startuml
+title Library Design - Navigability Diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class Member {
+    - memberId : String
+    - name : String
+    - email : String
+    + getMaxLoans() : int
+    + canBorrow() : boolean
+    + borrow(copy : Copy, startDate : LocalDate) : Loan
+    + reserve(book : Book, date : LocalDate) : Reservation
+}
+
+class StudentMember {
+    + StudentMember(memberId, name, email)
+    + getMaxLoans() : int
+}
+
+class TeacherMember {
+    + TeacherMember(memberId, name, email)
+    + getMaxLoans() : int
+}
+
+class Book {
+    - isbn : String
+    - title : String
+    - publicationYear : int
+    + addAuthor(author : Author) : void
+    + firstReservation() : Reservation
+}
+
+class Author {
+    - name : String
+    + getName() : String
+    + getBooks() : List<Book>
+}
+
+class Copy {
+    - copyId : String
+    - status : CopyStatus
+    + isAvailable() : boolean
+    + getCurrentLoan() : Loan
+    + markLost() : void
+}
+
+class Loan {
+    - startDate : LocalDate
+    - dueDate : LocalDate
+    - returnDate : LocalDate
+    + close(returnDate : LocalDate) : void
+    + isLate(today : LocalDate) : boolean
+}
+
+class Reservation {
+    - reservationDate : LocalDate
+    + getReservationDate() : LocalDate
+}
+
+enum CopyStatus {
+    AVAILABLE
+    BORROWED
+    LOST
+}
+
+StudentMember --|> Member
+TeacherMember --|> Member
+
+Member "1" --> "0..*" Loan : loans
+Loan "0..*" --> "1" Copy : copy
+Copy "0..*" --> "1" Book : book
+
+Member "1" --> "0..*" Reservation : reservations
+Reservation "0..*" --> "1" Book : book
+
+Book "1..*" <--> "1..*" Author : authors
+
+Copy --> CopyStatus : status
+
+@enduml
