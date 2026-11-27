@@ -94,8 +94,10 @@ public class Book {
             reservations.add(reservation);
 
             reservations.sort((r1, r2) ->
-            r1.getReservationDate().compareTo(r2.getReservationDate())
-        );
+                r1.getReservationDate().compareTo(
+                    r2.getReservationDate()
+                )
+            );
         }
     }
 
@@ -107,5 +109,19 @@ public class Book {
         }
 
         return reservations.get(0);
+    }
+
+    // Count the available copies of this book
+    public int availableCopies() {
+
+        int count = 0;
+
+        for (Copy copy : copies) {
+            if (copy.isAvailable()) {
+                count++;
+            }
+        }
+
+        return count;
     }
 }

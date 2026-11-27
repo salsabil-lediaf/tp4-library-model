@@ -1,18 +1,59 @@
-@startuml
-class Copy [[java:library.model.Copy]] {
-	-copyId: String
-	-book: Book
-	-status: CopyStatus
-	-loans: List<Loan>
-	+Copy(copyId: String, book: Book)
-	+getCopyId(): String
-	+getBook(): Book
-	+getStatus(): CopyStatus
-	+getLoans(): List<Loan>
-	+isAvailable(): boolean
-	~addLoan(loan: Loan): void
-	+getCurrentLoan(): Loan
-	~makeAvailable(): void
-	+markLost(): void
+ @startuml
+title Library - Object Diagram
+
+object "author1 : Author" as author1 {
+    name = "Ahmed"
 }
+
+object "author2 : Author" as author2 {
+    name = "Sara"
+}
+
+object "book1 : Book" as book1 {
+    title = "Java Programming"
+    isbn = "978-123"
+    publicationYear = 2026
+}
+
+object "copy1 : Copy" as copy1 {
+    copyId = "C-001"
+    status = BORROWED
+}
+
+object "copy2 : Copy" as copy2 {
+    copyId = "C-002"
+    status = BORROWED
+}
+
+object "student1 : StudentMember" as student1 {
+    memberId = "S1"
+    name = "Ali"
+    level = "Master 2"
+}
+
+object "teacher1 : TeacherMember" as teacher1 {
+    memberId = "T1"
+    name = "Sara"
+    department = "Computer Science"
+}
+
+object "loan1 : Loan" as loan1
+object "loan2 : Loan" as loan2
+object "reservation1 : Reservation" as reservation1
+
+author1 -- book1
+author2 -- book1
+
+book1 -- copy1
+book1 -- copy2
+
+student1 -- loan1
+student1 -- loan2
+
+loan1 -- copy1
+loan2 -- copy2
+
+teacher1 -- reservation1
+reservation1 -- book1
+
 @enduml

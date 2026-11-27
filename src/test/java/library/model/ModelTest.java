@@ -1,4 +1,4 @@
-package library.model;
+ package library.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,7 +46,7 @@ public class ModelTest {
         Copy copy = new Copy("C1", book);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         Loan loan = student.borrow(copy, DAY);
 
@@ -61,7 +61,7 @@ public class ModelTest {
     public void testStudentMaximumLoans() {
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         for (int i = 1; i <= 5; i++) {
 
@@ -90,7 +90,8 @@ public class ModelTest {
     public void testTeacherMaximumLoans() {
 
         TeacherMember teacher =
-                new TeacherMember("T1", "Sara", "sara@email.com");
+                new TeacherMember("T1", "Sara", "sara@email.com",
+                        "Computer Science");
 
         for (int i = 1; i <= 10; i++) {
 
@@ -114,7 +115,7 @@ public class ModelTest {
         Copy copy = new Copy("C1", book);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         student.borrow(copy, DAY);
 
@@ -133,11 +134,11 @@ public class ModelTest {
         Copy copy = new Copy("C1", book);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         Loan loan = student.borrow(copy, DAY);
 
-        loan.close(DAY.plusDays(5)); assertTrue(loan.isClosed());
+        loan.close(DAY.plusDays(5));assertTrue(loan.isClosed());
         assertTrue(copy.isAvailable());
         assertEquals(CopyStatus.AVAILABLE, copy.getStatus());
 
@@ -155,7 +156,7 @@ public class ModelTest {
         Copy copy = new Copy("C1", book);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         Loan loan = student.borrow(copy, DAY);
 
@@ -172,7 +173,7 @@ public class ModelTest {
         Copy copy = new Copy("C1", book);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         assertThrows(
             UnsupportedOperationException.class,
@@ -198,13 +199,12 @@ public class ModelTest {
         Book book = new Book("123", "Java", 2026, author);
 
         StudentMember student1 =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         StudentMember student2 =
-                new StudentMember("S2", "Sara", "sara@email.com");
+                new StudentMember("S2", "Sara", "sara@email.com", "Licence 3");
 
         student1.reserve(book, DAY.plusDays(2));
-
         student2.reserve(book, DAY);
 
         assertEquals(
@@ -233,7 +233,7 @@ public class ModelTest {
         Copy copy2 = new Copy("C2", book2);
 
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         student.borrow(copy2, DAY);
 
@@ -242,7 +242,8 @@ public class ModelTest {
             () -> copy2.markLost()
         );
     }
- // Test 12: Complete scenario required in Part E
+
+    // Test 12: Complete scenario required in Part E
     @Test
     public void testCompletePartEScenario() {
 
@@ -251,8 +252,13 @@ public class ModelTest {
         Author author2 = new Author("Sara");
 
         // 2. Create one book with two authors
-        Book book = new Book("978-123", "Java Programming", 2026, author1);
-        book.addAuthor(author2);
+        Book book = new Book(
+                "978-123",
+                "Java Programming",
+                2026,
+                author1,
+                author2
+        );
 
         // 3. Create two copies of the same book
         Copy copy1 = new Copy("C-001", book);
@@ -260,16 +266,15 @@ public class ModelTest {
 
         // 4. Create a student and a teacher
         StudentMember student =
-                new StudentMember("S1", "Ali", "ali@email.com");
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
 
         TeacherMember teacher =
-                new TeacherMember("T1", "Sara", "sara@email.com");
+                new TeacherMember("T1", "Sara", "sara@email.com",
+                        "Computer Science");
 
-        // 5. Student borrows both copies on October 1, 2026
+        // 5. Student borrows both copies
         Loan loan1 = student.borrow(copy1, DAY);
-        Loan loan2 = student.borrow(copy2, DAY);
-
-        // 6. Teacher reserves the book on October 2, 2026
+        Loan loan2 = student.borrow(copy2, DAY);// 6. Teacher reserves the book
         LocalDate nextDay = DAY.plusDays(1);
         Reservation reservation = teacher.reserve(book, nextDay);
 
@@ -283,6 +288,9 @@ public class ModelTest {
         // 8. Check copies relationship
         assertTrue(book.getCopies().contains(copy1));
         assertTrue(book.getCopies().contains(copy2));
+
+        assertEquals(book, copy1.getBook());
+        assertEquals(book, copy2.getBook());
 
         // 9. Check student loans
         assertTrue(student.getLoans().contains(loan1));
@@ -298,5 +306,38 @@ public class ModelTest {
         assertTrue(teacher.getReservations().contains(reservation));
         assertTrue(book.getReservations().contains(reservation));
         assertEquals(teacher, reservation.getMember());
+
+        // 11. Check student and teacher information
+        assertEquals("Master 2", student.getLevel());
+        assertEquals("Computer Science", teacher.getDepartment());
+    }
+
+    // Test 13: Count available copies
+    @Test
+    public void testAvailableCopies() {
+
+        Author author = new Author("Ahmed");
+        Book book = new Book("123", "Java", 2026, author);
+
+        Copy copy1 = new Copy("C1", book);
+        Copy copy2 = new Copy("C2", book);
+
+        // Initially, both copies are available
+        assertEquals(2, book.availableCopies());
+
+        StudentMember student =
+                new StudentMember("S1", "Ali", "ali@email.com", "Master 2");
+
+        // Borrow one copy
+        student.borrow(copy1, DAY);
+        assertEquals(1, book.availableCopies());
+
+        // Borrow the second copy
+        student.borrow(copy2, DAY);
+        assertEquals(0, book.availableCopies());
+
+        // Return one copy
+        copy1.getCurrentLoan().close(DAY.plusDays(5));
+        assertEquals(1, book.availableCopies());
     }
 }

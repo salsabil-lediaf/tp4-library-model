@@ -3,8 +3,18 @@
 // Student member: maximum 5 active loans
 public class StudentMember extends Member {
 
-    public StudentMember(String memberId, String name, String email) {
+    private String level;
+
+    // Constructor
+    public StudentMember(String memberId, String name, String email,
+                         String level) {
         super(memberId, name, email);
+        this.level = level;
+    }
+
+    // Getter
+    public String getLevel() {
+        return level;
     }
 
     @Override
