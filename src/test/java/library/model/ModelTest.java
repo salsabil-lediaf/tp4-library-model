@@ -242,4 +242,61 @@ public class ModelTest {
             () -> copy2.markLost()
         );
     }
+ // Test 12: Complete scenario required in Part E
+    @Test
+    public void testCompletePartEScenario() {
+
+        // 1. Create two authors
+        Author author1 = new Author("Ahmed");
+        Author author2 = new Author("Sara");
+
+        // 2. Create one book with two authors
+        Book book = new Book("978-123", "Java Programming", 2026, author1);
+        book.addAuthor(author2);
+
+        // 3. Create two copies of the same book
+        Copy copy1 = new Copy("C-001", book);
+        Copy copy2 = new Copy("C-002", book);
+
+        // 4. Create a student and a teacher
+        StudentMember student =
+                new StudentMember("S1", "Ali", "ali@email.com");
+
+        TeacherMember teacher =
+                new TeacherMember("T1", "Sara", "sara@email.com");
+
+        // 5. Student borrows both copies on October 1, 2026
+        Loan loan1 = student.borrow(copy1, DAY);
+        Loan loan2 = student.borrow(copy2, DAY);
+
+        // 6. Teacher reserves the book on October 2, 2026
+        LocalDate nextDay = DAY.plusDays(1);
+        Reservation reservation = teacher.reserve(book, nextDay);
+
+        // 7. Check authors relationship
+        assertTrue(book.getAuthors().contains(author1));
+        assertTrue(book.getAuthors().contains(author2));
+
+        assertTrue(author1.getBooks().contains(book));
+        assertTrue(author2.getBooks().contains(book));
+
+        // 8. Check copies relationship
+        assertTrue(book.getCopies().contains(copy1));
+        assertTrue(book.getCopies().contains(copy2));
+
+        // 9. Check student loans
+        assertTrue(student.getLoans().contains(loan1));
+        assertTrue(student.getLoans().contains(loan2));
+
+        assertTrue(copy1.getLoans().contains(loan1));
+        assertTrue(copy2.getLoans().contains(loan2));
+
+        assertEquals(CopyStatus.BORROWED, copy1.getStatus());
+        assertEquals(CopyStatus.BORROWED, copy2.getStatus());
+
+        // 10. Check teacher reservation
+        assertTrue(teacher.getReservations().contains(reservation));
+        assertTrue(book.getReservations().contains(reservation));
+        assertEquals(teacher, reservation.getMember());
+    }
 }
